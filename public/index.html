@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thule Mockup Studio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #0a0a0a; min-height: 100vh; color: #fff; }
+        .container { max-width: 1600px; margin: 0 auto; padding: 20px; width: 100%; }
+        
+        header { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 20px; }
+        .logo { display: flex; align-items: center; gap: 15px; }
+        .logo-text { font-size: 1.4rem; font-weight: 800; }
+        .logo-text span { color: #00a8ff; }
+        .badge { background: linear-gradient(135deg, #00a8ff, #0066cc); padding: 5px 12px; border-radius: 20px; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; }
+
+        .main-layout { display: flex; gap: 20px; width: 100%; flex-wrap: wrap; }
+
+        .sidebar { display: flex; flex-direction: column; gap: 16px; width: 360px; min-width: 300px; flex-shrink: 0; }
+        
+        .results-wrapper { flex: 1; min-width: 300px; }
+        .card { background: #141414; border-radius: 14px; padding: 20px; border: 1px solid rgba(255,255,255,0.06); }
+        .card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+        .card-icon { width: 36px; height: 36px; background: linear-gradient(135deg, #00a8ff20, #0066cc20); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; }
+        .card-title { font-size: 1rem; font-weight: 600; }
+        .card-subtitle { font-size: 0.75rem; color: rgba(255,255,255,0.5); }
+
+        .input-group { margin-bottom: 14px; }
+        .input-group label { display: block; font-size: 0.8rem; font-weight: 500; margin-bottom: 6px; color: rgba(255,255,255,0.7); }
+        input, textarea, select { width: 100%; padding: 10px 14px; background: #0a0a0a; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: #fff; font-family: inherit; font-size: 0.9rem; transition: border 0.2s; }
+        input:focus, textarea:focus, select:focus { outline: none; border-color: #00a8ff; }
+        input::placeholder, textarea::placeholder { color: rgba(255,255,255,0.3); }
+        textarea { min-height: 80px; resize: vertical; }
+        select option { background: #141414; }
+
+        .url-row { display: flex; gap: 8px; }
+        .url-row input { flex: 1; }
+
+        .btn { padding: 10px 16px; border: none; border-radius: 8px; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 6px; }
+        .btn-primary { background: linear-gradient(135deg, #00a8ff, #0066cc); color: #fff; }
+        .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0,168,255,0.3); }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        .btn-secondary { background: rgba(255,255,255,0.08); color: #fff; }
+        .btn-secondary:hover { background: rgba(255,255,255,0.12); }
+        .btn-icon { padding: 10px; min-width: 40px; }
+        .btn-full { width: 100%; }
+        .btn-sm { padding: 8px 12px; font-size: 0.8rem; }
+
+        .product-info { background: rgba(0,168,255,0.08); border: 1px solid rgba(0,168,255,0.2); border-radius: 10px; padding: 12px; margin-bottom: 14px; }
+        .product-name { font-weight: 600; font-size: 0.9rem; }
+        .product-desc { font-size: 0.75rem; color: rgba(255,255,255,0.6); margin-top: 4px; }
+        .product-price { color: #00a8ff; font-weight: 700; margin-top: 6px; font-size: 0.9rem; }
+
+        .image-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-height: 400px; overflow-y: auto; padding: 4px; }
+        .img-opt { width: 100%; aspect-ratio: 1; border-radius: 8px; overflow: hidden; cursor: pointer; border: 2px solid rgba(255,255,255,0.08); transition: all 0.2s; position: relative; background: #1a1a1a; display: flex; align-items: center; justify-content: center; }
+        .img-opt:hover { border-color: rgba(0,168,255,0.5); transform: scale(1.02); }
+        .img-opt.selected { border-color: #00a8ff; }
+        .img-opt.selected::after { content: '✓'; position: absolute; top: 4px; right: 4px; width: 20px; height: 20px; background: #00a8ff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; z-index: 2; }
+        .img-opt img { width: 100%; height: 100%; object-fit: cover; }
+
+        .upload-zone { border: 2px dashed rgba(255,255,255,0.15); border-radius: 10px; padding: 24px; text-align: center; cursor: pointer; transition: all 0.2s; }
+        .upload-zone:hover, .upload-zone.dragover { border-color: #00a8ff; background: rgba(0,168,255,0.05); }
+        .upload-icon { font-size: 2rem; margin-bottom: 8px; }
+        .upload-text { font-size: 0.8rem; color: rgba(255,255,255,0.5); }
+        .upload-text span { color: #00a8ff; }
+
+        .brand-assets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .brand-asset { aspect-ratio: 1; border-radius: 8px; overflow: hidden; cursor: pointer; border: 2px solid transparent; transition: all 0.2s; position: relative; background: #1a1a1a; display: flex; align-items: center; justify-content: center; }
+        .brand-asset:hover { border-color: rgba(0,168,255,0.5); transform: scale(1.02); }
+        .brand-asset.selected { border-color: #00a8ff; }
+        .brand-asset.selected::after { content: '✓'; position: absolute; top: 3px; right: 3px; width: 16px; height: 16px; background: #00a8ff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.6rem; }
+        .brand-asset img { max-width: 90%; max-height: 90%; object-fit: contain; }
+        .brand-asset-label { position: absolute; bottom: 4px; left: 0; right: 0; text-align: center; font-size: 0.6rem; color: rgba(255,255,255,0.6); background: rgba(0,0,0,0.7); padding: 2px; }
+
+        .uploaded-imgs { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+        .up-thumb { width: 50px; height: 50px; border-radius: 6px; overflow: hidden; position: relative; cursor: pointer; border: 2px solid transparent; transition: all 0.2s; }
+        .up-thumb:hover { border-color: #00a8ff; transform: scale(1.05); }
+        .up-thumb img { width: 100%; height: 100%; object-fit: cover; }
+        .up-thumb .rm-btn { position: absolute; top: 2px; right: 2px; width: 16px; height: 16px; background: #ff4444; border: none; border-radius: 50%; color: #fff; font-size: 0.6rem; cursor: pointer; z-index: 2; }
+
+        .opts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+        .quick-prompts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+        .qp { padding: 6px 12px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; font-size: 0.75rem; color: rgba(255,255,255,0.7); cursor: pointer; transition: all 0.2s; }
+        .qp:hover { background: rgba(0,168,255,0.1); border-color: rgba(0,168,255,0.3); color: #00a8ff; }
+
+        .sel-count { font-size: 0.75rem; color: #00a8ff; margin-top: 6px; }
+        .divider { height: 1px; background: rgba(255,255,255,0.08); margin: 14px 0; }
+
+        /* Results Area */
+        .results-area { background: #141414; border-radius: 14px; border: 1px solid rgba(255,255,255,0.06); padding: 20px; display: flex; flex-direction: column; min-height: 500px; height: 100%; }
+        .results-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .results-title { font-size: 1.1rem; font-weight: 600; }
+        .results-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; flex: 1; overflow-y: auto; position: relative; align-content: start; }
+        .results-grid .empty-state { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+        .result-card { background: #0a0a0a; border-radius: 10px; overflow: hidden; border: 1px solid rgba(255,255,255,0.06); height: fit-content; }
+        .result-img-wrap { position: relative; cursor: pointer; }
+        .result-card img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; }
+        .edit-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.7); display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.2s; }
+        .result-img-wrap:hover .edit-overlay { opacity: 1; }
+        .edit-overlay-text { color: #fff; font-weight: 600; margin-bottom: 8px; }
+        .edit-overlay-hint { color: rgba(255,255,255,0.6); font-size: 0.8rem; }
+
+        /* Generating Progress Card */
+        .generating-card { background: linear-gradient(135deg, #1a1a2e, #16213e); border-radius: 10px; overflow: hidden; border: 1px solid rgba(0,168,255,0.3); aspect-ratio: 16/9; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; animation: pulse 2s ease-in-out infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+        .generating-spinner { width: 48px; height: 48px; border: 3px solid rgba(255,255,255,0.1); border-top-color: #00a8ff; border-radius: 50%; animation: spin 1s linear infinite; }
+        .generating-text { color: #00a8ff; font-weight: 600; font-size: 0.9rem; }
+        .generating-subtext { color: rgba(255,255,255,0.5); font-size: 0.8rem; }
+
+        /* Edit Progress Overlay */
+        .edit-progress-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.85); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; z-index: 10; }
+        .edit-progress-overlay .generating-spinner { width: 60px; height: 60px; }
+
+        .result-actions { padding: 10px; display: flex; gap: 6px; }
+        .result-actions button { flex: 1; padding: 8px; background: rgba(255,255,255,0.08); border: none; border-radius: 6px; color: #fff; font-size: 0.8rem; cursor: pointer; transition: background 0.2s; }
+        .result-actions button:hover { background: rgba(0,168,255,0.2); }
+
+        .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; min-height: 300px; text-align: center; color: rgba(255,255,255,0.4); }
+        .empty-icon { font-size: 3rem; margin-bottom: 16px; opacity: 0.5; }
+        .empty-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 6px; color: rgba(255,255,255,0.6); }
+
+        /* Image Editor Modal */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .modal { background: #141414; border-radius: 16px; max-width: 1200px; width: 100%; max-height: 90vh; overflow: hidden; display: flex; flex-direction: column; }
+        .modal-header { padding: 16px 20px; border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; justify-content: space-between; align-items: center; }
+        .modal-title { font-size: 1.1rem; font-weight: 600; }
+        .modal-close { background: none; border: none; color: #fff; font-size: 1.5rem; cursor: pointer; padding: 4px 8px; }
+        .modal-body { display: flex; flex: 1; overflow: hidden; }
+        
+        .editor-canvas-area { flex: 1; position: relative; background: #0a0a0a; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .editor-canvas-wrap { position: relative; }
+        .editor-img { max-width: 100%; max-height: 70vh; display: block; }
+        .editor-canvas { position: absolute; top: 0; left: 0; cursor: crosshair; }
+
+        .editor-sidebar { width: 300px; padding: 20px; border-left: 1px solid rgba(255,255,255,0.08); overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
+        .editor-tools { display: flex; gap: 8px; flex-wrap: wrap; }
+        .selection-tools { display: flex; gap: 8px; flex-wrap: wrap; }
+        .tool-btn { padding: 10px 14px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: #fff; cursor: pointer; font-size: 0.85rem; transition: all 0.2s; }
+        .tool-btn:hover, .tool-btn.active { background: rgba(0,168,255,0.2); border-color: #00a8ff; }
+        
+        .edit-quick-actions { display: flex; flex-direction: column; gap: 8px; }
+        .edit-action { padding: 10px 14px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: rgba(255,255,255,0.8); cursor: pointer; font-size: 0.85rem; text-align: left; transition: all 0.2s; }
+        .edit-action:hover { background: rgba(0,168,255,0.1); border-color: rgba(0,168,255,0.3); }
+        .edit-action-title { font-weight: 600; margin-bottom: 2px; }
+        .edit-action-desc { font-size: 0.75rem; color: rgba(255,255,255,0.5); }
+
+        .selection-info { background: rgba(0,168,255,0.1); border: 1px solid rgba(0,168,255,0.2); border-radius: 8px; padding: 12px; }
+        .selection-info-title { font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; }
+        .selection-info-text { font-size: 0.75rem; color: rgba(255,255,255,0.6); }
+
+        /* Toast */
+        .toast { position: fixed; bottom: 20px; right: 20px; padding: 14px 20px; border-radius: 10px; display: flex; align-items: center; gap: 10px; font-weight: 500; z-index: 1001; animation: slideIn 0.3s ease; font-size: 0.9rem; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        .toast.loading { background: linear-gradient(135deg, #1a1a2e, #16213e); border: 1px solid rgba(0,168,255,0.3); }
+        .toast.success { background: linear-gradient(135deg, #0a2a1a, #0d3320); border: 1px solid rgba(34,197,94,0.3); }
+        .toast.error { background: linear-gradient(135deg, #2a1a1a, #331212); border: 1px solid rgba(239,68,68,0.3); }
+        .spinner { width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.2); border-top-color: #00a8ff; border-radius: 50%; animation: spin 0.8s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .hidden { display: none !important; }
+        #fileInput { display: none; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-text">Thule <span>Mockup Studio</span></div>
+                <div class="badge">Powered by NanoBanana Pro</div>
+            </div>
+        </header>
+
+        <div class="main-layout">
+            <div class="sidebar">
+                <!-- Brand Assets -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon">🏷️</div>
+                        <div>
+                            <div class="card-title">Brand Assets</div>
+                            <div class="card-subtitle">Click to add to mockups & edit</div>
+                        </div>
+                    </div>
+                    <div class="brand-assets" id="brandAssets">
+                        <div class="brand-asset" data-asset="thule-logo-white" data-url="thule-logo-white">
+                            <svg viewBox="0 0 107 46" style="width:70%;height:auto;"><text x="50%" y="60%" text-anchor="middle" fill="white" font-family="Arial Black, sans-serif" font-size="18" font-weight="900">THULE</text></svg>
+                            <span class="brand-asset-label">Logo White</span>
+                        </div>
+                        <div class="brand-asset" data-asset="thule-logo-black" data-url="thule-logo-black" style="background:#f5f5f5;">
+                            <svg viewBox="0 0 107 46" style="width:70%;height:auto;"><text x="50%" y="60%" text-anchor="middle" fill="black" font-family="Arial Black, sans-serif" font-size="18" font-weight="900">THULE</text></svg>
+                            <span class="brand-asset-label">Logo Black</span>
+                        </div>
+                        <div class="brand-asset" data-asset="thule-badge" data-url="thule-badge">
+                            <svg viewBox="0 0 50 50" style="width:50%;height:auto;"><circle cx="25" cy="25" r="22" fill="none" stroke="white" stroke-width="3"/><text x="50%" y="58%" text-anchor="middle" fill="white" font-family="Arial Black, sans-serif" font-size="12" font-weight="900">T</text></svg>
+                            <span class="brand-asset-label">Badge</span>
+                        </div>
+                        <div class="brand-asset" data-asset="roof-box" data-url="https://www.thule.com/-/p/FQZSqgusx8OvMHqlHkFJcx5YM4LhQGVQzAWAxDi40_A/rs:fit/f:png/q:80/h:400/w:400/plain/approved/std.lang.all/65/83/1466583.png" style="background:#222;">
+                            <img src="/api/proxy-image?url=https%3A%2F%2Fwww.thule.com%2F-%2Fp%2FFQZSqgusx8OvMHqlHkFJcx5YM4LhQGVQzAWAxDi40_A%2Frs%3Afit%2Ff%3Apng%2Fq%3A80%2Fh%3A400%2Fw%3A400%2Fplain%2Fapproved%2Fstd.lang.all%2F65%2F83%2F1466583.png" alt="Roof Box">
+                            <span class="brand-asset-label">Roof Box</span>
+                        </div>
+                        <div class="brand-asset" data-asset="bike-rack" data-url="https://www.thule.com/-/p/N4zGSmSQY7-2djR-XIropA1md7hEsqbV8-1BPn_fGS4/rs:fit/f:png/q:80/h:400/w:400/plain/approved/std.lang.all/06/60/1390660.png" style="background:#222;">
+                            <img src="/api/proxy-image?url=https%3A%2F%2Fwww.thule.com%2F-%2Fp%2FN4zGSmSQY7-2djR-XIropA1md7hEsqbV8-1BPn_fGS4%2Frs%3Afit%2Ff%3Apng%2Fq%3A80%2Fh%3A400%2Fw%3A400%2Fplain%2Fapproved%2Fstd.lang.all%2F06%2F60%2F1390660.png" alt="Bike Rack">
+                            <span class="brand-asset-label">Bike Rack</span>
+                        </div>
+                        <div class="brand-asset" data-asset="lifestyle" data-url="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=400&h=400&fit=crop" style="background:#222;">
+                            <img src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=400&h=400&fit=crop" alt="Road Trip">
+                            <span class="brand-asset-label">Lifestyle</span>
+                        </div>
+                    </div>
+                    <div class="sel-count" id="assetSelectionCount">0 selected</div>
+                </div>
+
+                <!-- Import from Thule -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon">🔗</div>
+                        <div>
+                            <div class="card-title">Import from Thule</div>
+                            <div class="card-subtitle">Paste a product URL to scan</div>
+                        </div>
+                    </div>
+                    <div class="url-row">
+                        <input type="url" id="productUrl" placeholder="https://www.thule.com/...">
+                        <button class="btn btn-primary btn-icon" id="scanBtn">🔍</button>
+                    </div>
+                    <div id="productInfo" class="product-info hidden">
+                        <div class="product-name" id="productName"></div>
+                        <div class="product-desc" id="productDesc"></div>
+                        <div class="product-price" id="productPrice"></div>
+                    </div>
+                    <div id="imageSelector" class="hidden">
+                        <div class="divider"></div>
+                        <label style="font-size:0.8rem;color:rgba(255,255,255,0.7)">Click images to add to mockups:</label>
+                        <div class="image-grid" id="thuleImages"></div>
+                        <div class="sel-count" id="selectionCount">0 added</div>
+                    </div>
+                </div>
+
+                <!-- Upload -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon">📤</div>
+                        <div>
+                            <div class="card-title">Upload Images</div>
+                            <div class="card-subtitle">Auto-added to mockups for editing</div>
+                        </div>
+                    </div>
+                    <div class="upload-zone" id="dropZone">
+                        <div class="upload-icon">📁</div>
+                        <div class="upload-text">Drop images or <span>browse</span></div>
+                    </div>
+                    <input type="file" id="fileInput" accept="image/*" multiple>
+                    <div class="uploaded-imgs" id="uploadedImages"></div>
+                </div>
+
+                <!-- Create Mockup -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon">✨</div>
+                        <div>
+                            <div class="card-title">Create Mockup</div>
+                            <div class="card-subtitle">Describe your vision</div>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Prompt</label>
+                        <textarea id="prompt" placeholder="e.g., Thule roof box on a Tesla driving through mountains at sunset..."></textarea>
+                        <div class="quick-prompts">
+                            <span class="qp" data-prompt="Professional product photography of {product} on a modern SUV, studio lighting">Studio</span>
+                            <span class="qp" data-prompt="Cinematic shot of {product} in coastal adventure scene, golden hour">Adventure</span>
+                            <span class="qp" data-prompt="{product} in snowy mountain landscape, winter sports lifestyle">Winter</span>
+                            <span class="qp" data-prompt="Clean commercial mockup of {product}, white background">Clean</span>
+                            <span class="qp" data-prompt="{product} outdoor camping scene with rooftop tent, sunset">Camping</span>
+                        </div>
+                    </div>
+                    <div class="opts-row">
+                        <div class="input-group">
+                            <label>Ratio</label>
+                            <select id="imageSize">
+                                <option value="1:1">1:1 Square</option>
+                                <option value="16:9" selected>16:9 Wide</option>
+                                <option value="9:16">9:16 Portrait</option>
+                                <option value="4:3">4:3</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label>Count</label>
+                            <select id="numImages">
+                                <option value="1">1</option>
+                                <option value="2">2</option>
+                                <option value="4">4</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary btn-full" id="generateBtn">🎨 Generate</button>
+                </div>
+            </div>
+
+            <div class="results-wrapper">
+                <div class="results-area">
+                    <div class="results-header">
+                        <div class="results-title">Generated Mockups</div>
+                        <button class="btn btn-secondary btn-sm" id="clearResults">Clear All</button>
+                    </div>
+                    <div class="results-grid" id="resultsGrid">
+                        <div class="empty-state">
+                            <div class="empty-icon">🎨</div>
+                            <div class="empty-title">No mockups yet</div>
+                            <div>Import a Thule product or upload images to start</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Editor Modal -->
+    <div class="modal-overlay hidden" id="editorModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">✏️ AI Image Editor (GPT Image)</div>
+                <button class="modal-close" id="closeEditor">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="editor-canvas-area">
+                    <div class="editor-canvas-wrap" id="canvasWrap">
+                        <img class="editor-img" id="editorImg">
+                        <canvas class="editor-canvas" id="editorCanvas"></canvas>
+                    </div>
+                    <div class="edit-progress-overlay hidden" id="editProgressOverlay">
+                        <div class="generating-spinner"></div>
+                        <div class="generating-text">AI is painting your edit...</div>
+                        <div class="generating-subtext" id="editProgressText">This may take 30-60 seconds</div>
+                    </div>
+                </div>
+                <div class="editor-sidebar">
+                    <div class="selection-tools">
+                        <button class="tool-btn active" data-tool="box" title="Box Select">📦 Box</button>
+                        <button class="tool-btn" data-tool="brush" title="Brush">🖌️ Brush</button>
+                        <button class="tool-btn" data-tool="clear" title="Clear Selection">🗑️ Clear</button>
+                    </div>
+                    <div class="selection-info" id="selectionInfo">
+                        <div class="selection-info-title">🎯 Draw where you want changes</div>
+                        <div class="selection-info-text" id="selectionText">Use Box or Brush to highlight the area, then describe what should go there. AI will only edit the highlighted area!</div>
+                    </div>
+
+                    <div>
+                        <label style="font-size:0.85rem;font-weight:600;margin-bottom:8px;display:block;">Quick Actions</label>
+                        <div class="edit-quick-actions">
+                            <button class="edit-action" data-action="A professional Thule logo prominently placed in this area">
+                                <div class="edit-action-title">🏷️ Add Thule Logo</div>
+                                <div class="edit-action-desc">Place logo in selected area</div>
+                            </button>
+                            <button class="edit-action" data-action="People enjoying outdoor activities, lifestyle photography">
+                                <div class="edit-action-title">👥 Add People</div>
+                                <div class="edit-action-desc">Add people to selection</div>
+                            </button>
+                            <button class="edit-action" data-action="Beautiful mountain landscape with dramatic sky and peaks">
+                                <div class="edit-action-title">🏔️ Mountain Scene</div>
+                                <div class="edit-action-desc">Mountain in selected area</div>
+                            </button>
+                            <button class="edit-action" data-action="Coastal beach scene with ocean waves and sunset sky">
+                                <div class="edit-action-title">🏖️ Beach Scene</div>
+                                <div class="edit-action-desc">Beach in selected area</div>
+                            </button>
+                            <button class="edit-action" data-action="A friendly golden retriever dog sitting naturally">
+                                <div class="edit-action-title">🐕 Add Dog</div>
+                                <div class="edit-action-desc">Dog in selected area</div>
+                            </button>
+                            <button class="edit-action" data-action="Dense forest with tall green trees and natural lighting">
+                                <div class="edit-action-title">🌲 Forest</div>
+                                <div class="edit-action-desc">Forest in selected area</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="input-group">
+                            <label>Custom Edit</label>
+                            <textarea id="editPrompt" placeholder="Describe what should appear in the highlighted area, e.g. 'a Thule roof box on top of the car', 'snowy mountains', 'a family hiking'..."></textarea>
+                        </div>
+                        <button class="btn btn-primary btn-full" id="applyEditBtn">🪄 Apply Edit</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script>
+        // State
+        let selectedThuleImages = [];
+        let selectedBrandAssets = [];
+        let uploadedImageUrls = [];
+        let currentProductName = '';
+        let editingImageUrl = '';
+        let currentTool = 'box';
+        let isDrawing = false;
+        let selectionStart = { x: 0, y: 0 };
+        let selectionEnd = { x: 0, y: 0 };
+        let brushPaths = [];
+
+        // API
+        const API = {
+            scrapeThule: (url) => fetch('/api/scrape-thule', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ url })
+            }).then(r => r.json()),
+            generate: (data) => fetch('/api/generate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            }).then(r => r.json()),
+            edit: (data) => fetch('/api/edit', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            }).then(r => r.json()),
+            taskStatus: (taskId) => fetch(`/api/task/${taskId}`).then(r => r.json()),
+            upload: (file) => {
+                const formData = new FormData();
+                formData.append('image', file);
+                return fetch('/api/upload', { method: 'POST', body: formData }).then(r => r.json());
+            }
+        };
+
+        // Scan Thule
+        document.getElementById('scanBtn').addEventListener('click', async () => {
+            const url = document.getElementById('productUrl').value.trim();
+            if (!url) return;
+            const btn = document.getElementById('scanBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<div class="spinner"></div>';
+            showToast('Scanning product...', 'loading');
+
+            try {
+                const result = await API.scrapeThule(url);
+                if (result.success) {
+                    currentProductName = result.productName;
+                    document.getElementById('productInfo').classList.remove('hidden');
+                    document.getElementById('productName').textContent = result.productName;
+                    document.getElementById('productDesc').textContent = result.description || '';
+                    document.getElementById('productPrice').textContent = result.price || '';
+
+                    if (result.images.length > 0) {
+                        document.getElementById('imageSelector').classList.remove('hidden');
+                        const container = document.getElementById('thuleImages');
+                        container.innerHTML = '';
+                        result.images.forEach((imgUrl, i) => {
+                            const div = document.createElement('div');
+                            div.className = 'img-opt';
+                            div.dataset.url = imgUrl;
+                            div.innerHTML = `<img src="/api/proxy-image?url=${encodeURIComponent(imgUrl)}" onerror="this.parentElement.remove()">`;
+                            div.addEventListener('click', () => toggleImageSelection(div, imgUrl));
+                            container.appendChild(div);
+                        });
+                        showToast(`Found ${result.images.length} images`, 'success');
+                    }
+                } else {
+                    showToast(result.error || 'Failed', 'error');
+                }
+            } catch (err) {
+                showToast('Error: ' + err.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '🔍';
+            }
+        });
+
+        function toggleImageSelection(el, url) {
+            el.classList.toggle('selected');
+            if (el.classList.contains('selected')) {
+                selectedThuleImages.push(url);
+                // Also add to mockups for editing
+                addImageToMockups(url, 'Thule Product');
+                showToast('Added to mockups!', 'success');
+            } else {
+                selectedThuleImages = selectedThuleImages.filter(u => u !== url);
+            }
+            document.getElementById('selectionCount').textContent = `${selectedThuleImages.length} added`;
+        }
+
+        // Brand Assets - click to add to mockups
+        document.querySelectorAll('.brand-asset').forEach(el => {
+            el.addEventListener('click', () => {
+                const url = el.dataset.url;
+                const asset = el.dataset.asset;
+                
+                // For SVG logos, we can't directly add them but we track selection
+                if (url.startsWith('thule-')) {
+                    el.classList.toggle('selected');
+                    if (el.classList.contains('selected')) {
+                        selectedBrandAssets.push(url);
+                    } else {
+                        selectedBrandAssets = selectedBrandAssets.filter(u => u !== url);
+                    }
+                    document.getElementById('assetSelectionCount').textContent = `${selectedBrandAssets.length} selected`;
+                    showToast('Asset selected - will be used when generating', 'success');
+                } else {
+                    // For actual images, add to the mockups area
+                    addImageToMockups(url, asset);
+                    showToast('Added to mockups - click to edit!', 'success');
+                }
+            });
+        });
+
+        function getDisplayUrl(url) {
+            if (!url) return '';
+            if (url.startsWith('/') || url.startsWith('http://localhost') || url.startsWith('blob:')) return url;
+            return `/api/proxy-image?url=${encodeURIComponent(url)}`;
+        }
+
+        function addImageToMockups(imageUrl, name = 'Image') {
+            const grid = document.getElementById('resultsGrid');
+            if (grid.querySelector('.empty-state')) grid.innerHTML = '';
+            const displayUrl = getDisplayUrl(imageUrl);
+            const card = document.createElement('div');
+            card.className = 'result-card';
+            card.innerHTML = `
+                <div class="result-img-wrap">
+                    <img src="${displayUrl}">
+                    <div class="edit-overlay">
+                        <div class="edit-overlay-text">✏️ Click to Edit</div>
+                        <div class="edit-overlay-hint">Add logo, people, change background</div>
+                    </div>
+                </div>
+                <div class="result-actions">
+                    <button class="act-view">🔍 View</button>
+                    <button class="act-save">⬇️ Save</button>
+                    <button class="act-edit">✏️ Edit</button>
+                </div>
+            `;
+            card.querySelector('.result-img-wrap').addEventListener('click', () => openEditor(displayUrl));
+            card.querySelector('.act-view').addEventListener('click', () => window.open(displayUrl, '_blank'));
+            card.querySelector('.act-save').addEventListener('click', () => downloadImg(displayUrl));
+            card.querySelector('.act-edit').addEventListener('click', () => openEditor(displayUrl));
+            grid.insertBefore(card, grid.firstChild);
+        }
+
+        // Upload
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        dropZone.addEventListener('click', () => fileInput.click());
+        dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+        dropZone.addEventListener('drop', async (e) => { e.preventDefault(); dropZone.classList.remove('dragover'); await handleFiles(e.dataTransfer.files); });
+        fileInput.addEventListener('change', async (e) => await handleFiles(e.target.files));
+
+        async function handleFiles(files) {
+            for (const file of files) {
+                if (!file.type.startsWith('image/')) continue;
+                showToast('Uploading...', 'loading');
+                try {
+                    const result = await API.upload(file);
+                    uploadedImageUrls.push(result.url);
+                    const container = document.getElementById('uploadedImages');
+                    const thumb = document.createElement('div');
+                    thumb.className = 'up-thumb';
+                    thumb.innerHTML = `<img src="${result.url}"><button class="rm-btn" onclick="removeUpload(this,'${result.url}')">×</button>`;
+                    thumb.querySelector('img').addEventListener('click', () => {
+                        addImageToMockups(result.url, file.name);
+                        showToast('Added to mockups - click to edit!', 'success');
+                    });
+                    container.appendChild(thumb);
+                    
+                    // Auto-add to mockups
+                    addImageToMockups(result.url, file.name);
+                    showToast('Uploaded & added to mockups!', 'success');
+                } catch (err) {
+                    showToast('Upload failed', 'error');
+                }
+            }
+        }
+
+        function removeUpload(btn, url) {
+            uploadedImageUrls = uploadedImageUrls.filter(u => u !== url);
+            btn.parentElement.remove();
+        }
+
+        // Quick prompts
+        document.querySelectorAll('.qp').forEach(el => {
+            el.addEventListener('click', () => {
+                let prompt = el.dataset.prompt.replace('{product}', currentProductName || 'Thule product');
+                document.getElementById('prompt').value = prompt;
+            });
+        });
+
+        // Generate
+        document.getElementById('generateBtn').addEventListener('click', async () => {
+            const prompt = document.getElementById('prompt').value.trim();
+            if (!prompt) { showToast('Enter a prompt', 'error'); return; }
+            const allImages = [...selectedBrandAssets, ...selectedThuleImages, ...uploadedImageUrls].filter(u => !u.startsWith('thule-'));
+            const imageSize = document.getElementById('imageSize').value;
+            const numImages = parseInt(document.getElementById('numImages').value);
+            const btn = document.getElementById('generateBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<div class="spinner"></div> Generating...';
+            
+            // Show generating card
+            showGeneratingCard(numImages);
+
+            try {
+                let result = allImages.length > 0
+                    ? await API.edit({ prompt, imageUrls: allImages, imageSize, numImages })
+                    : await API.generate({ prompt, imageSize, numImages });
+                if (result.code === 200 && result.data?.taskId) {
+                    pollTask(result.data.taskId, numImages);
+                } else {
+                    removeGeneratingCards();
+                    showToast(result.msg || 'Failed', 'error');
+                }
+            } catch (err) {
+                removeGeneratingCards();
+                showToast('Error: ' + err.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '🎨 Generate';
+            }
+        });
+
+        function showGeneratingCard(count = 1) {
+            const grid = document.getElementById('resultsGrid');
+            if (grid.querySelector('.empty-state')) grid.innerHTML = '';
+            for (let i = 0; i < count; i++) {
+                const card = document.createElement('div');
+                card.className = 'generating-card';
+                card.id = `generating-${i}`;
+                card.innerHTML = `
+                    <div class="generating-spinner"></div>
+                    <div class="generating-text">Generating mockup...</div>
+                    <div class="generating-subtext">This may take 30-60 seconds</div>
+                `;
+                grid.insertBefore(card, grid.firstChild);
+            }
+        }
+
+        function removeGeneratingCards() {
+            document.querySelectorAll('.generating-card').forEach(c => c.remove());
+        }
+
+        async function pollTask(taskId, expectedCount = 1) {
+            let attempts = 0;
+            const poll = async () => {
+                attempts++;
+                // Update progress text
+                document.querySelectorAll('.generating-card .generating-subtext').forEach(el => {
+                    el.textContent = `Working... (${Math.min(attempts * 2, 95)}%)`;
+                });
+                try {
+                    const result = await API.taskStatus(taskId);
+                    if (result.code === 200 && result.data) {
+                        if (result.data.successFlag === 1) {
+                            removeGeneratingCards();
+                            showToast('Done!', 'success');
+                            displayResult(result.data.response?.resultImageUrl || result.data.response?.originImageUrl);
+                            return;
+                        } else if (result.data.successFlag >= 2) {
+                            removeGeneratingCards();
+                            showToast(result.data.errorMessage || 'Failed', 'error');
+                            return;
+                        }
+                    }
+                    if (attempts < 120) setTimeout(poll, 2500);
+                    else { removeGeneratingCards(); showToast('Timeout', 'error'); }
+                } catch { if (attempts < 120) setTimeout(poll, 2500); }
+            };
+            poll();
+        }
+
+        function displayResult(imageUrl) {
+            const grid = document.getElementById('resultsGrid');
+            if (grid.querySelector('.empty-state')) grid.innerHTML = '';
+            const displayUrl = getDisplayUrl(imageUrl);
+            const card = document.createElement('div');
+            card.className = 'result-card';
+            card.innerHTML = `
+                <div class="result-img-wrap">
+                    <img src="${displayUrl}">
+                    <div class="edit-overlay">
+                        <div class="edit-overlay-text">✏️ Click to Edit</div>
+                        <div class="edit-overlay-hint">Draw areas to modify with AI</div>
+                    </div>
+                </div>
+                <div class="result-actions">
+                    <button class="act-view">🔍 View</button>
+                    <button class="act-save">⬇️ Save</button>
+                    <button class="act-edit">✏️ Edit</button>
+                </div>
+            `;
+            card.querySelector('.result-img-wrap').addEventListener('click', () => openEditor(displayUrl));
+            card.querySelector('.act-view').addEventListener('click', () => window.open(displayUrl, '_blank'));
+            card.querySelector('.act-save').addEventListener('click', () => downloadImg(displayUrl));
+            card.querySelector('.act-edit').addEventListener('click', () => openEditor(displayUrl));
+            grid.insertBefore(card, grid.firstChild);
+        }
+
+        function downloadImg(url) {
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'thule-mockup-' + Date.now() + '.png';
+            a.click();
+        }
+
+        document.getElementById('clearResults').addEventListener('click', () => {
+            document.getElementById('resultsGrid').innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-icon">🎨</div>
+                    <div class="empty-title">No mockups yet</div>
+                    <div>Import a Thule product or upload images to start</div>
+                </div>
+            `;
+        });
+
+        // Image Editor
+        const modal = document.getElementById('editorModal');
+        const editorImg = document.getElementById('editorImg');
+        const canvas = document.getElementById('editorCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function openEditor(imageUrl) {
+            editingImageUrl = imageUrl;
+            editorImg.crossOrigin = 'anonymous';
+            // Always proxy external images for CORS canvas support
+            const proxiedUrl = getDisplayUrl(imageUrl);
+            editorImg.src = proxiedUrl;
+            editorImg.onload = () => {
+                canvas.width = editorImg.offsetWidth;
+                canvas.height = editorImg.offsetHeight;
+                clearCanvas();
+            };
+            modal.classList.remove('hidden');
+            document.getElementById('selectionText').textContent = 'Draw on the image where you want changes, then describe what to add.';
+        }
+
+        document.getElementById('closeEditor').addEventListener('click', () => {
+            modal.classList.add('hidden');
+            clearCanvas();
+        });
+
+        // Tools
+        document.querySelectorAll('.tool-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentTool = btn.dataset.tool;
+                if (currentTool === 'clear') {
+                    clearCanvas();
+                    currentTool = 'box';
+                    document.querySelector('[data-tool="box"]').classList.add('active');
+                    btn.classList.remove('active');
+                }
+            });
+        });
+
+        function clearCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            selectionStart = { x: 0, y: 0 };
+            selectionEnd = { x: 0, y: 0 };
+            brushPaths = [];
+            document.getElementById('selectionText').textContent = 'Draw on the image where you want changes';
+        }
+
+        // Canvas drawing
+        canvas.addEventListener('mousedown', (e) => {
+            isDrawing = true;
+            const rect = canvas.getBoundingClientRect();
+            selectionStart = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+            if (currentTool === 'brush') {
+                brushPaths.push([selectionStart]);
+            }
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            if (!isDrawing) return;
+            const rect = canvas.getBoundingClientRect();
+            selectionEnd = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.strokeStyle = '#00a8ff';
+            ctx.fillStyle = 'rgba(0, 168, 255, 0.2)';
+            ctx.lineWidth = 2;
+
+            if (currentTool === 'box') {
+                const w = selectionEnd.x - selectionStart.x;
+                const h = selectionEnd.y - selectionStart.y;
+                ctx.fillRect(selectionStart.x, selectionStart.y, w, h);
+                ctx.strokeRect(selectionStart.x, selectionStart.y, w, h);
+            } else if (currentTool === 'brush') {
+                brushPaths[brushPaths.length - 1].push(selectionEnd);
+                ctx.lineWidth = 30;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                brushPaths.forEach(path => {
+                    if (path.length < 2) return;
+                    ctx.beginPath();
+                    ctx.moveTo(path[0].x, path[0].y);
+                    path.forEach(p => ctx.lineTo(p.x, p.y));
+                    ctx.stroke();
+                });
+            }
+        });
+
+        canvas.addEventListener('mouseup', () => {
+            isDrawing = false;
+            updateSelectionInfo();
+        });
+
+        canvas.addEventListener('mouseleave', () => {
+            isDrawing = false;
+        });
+
+        function updateSelectionInfo() {
+            const hasSelection = (selectionStart.x !== selectionEnd.x && selectionStart.y !== selectionEnd.y) || brushPaths.length > 0;
+            if (hasSelection) {
+                document.getElementById('selectionText').textContent = '\u2705 Area selected! Now choose an action or describe what you want there.';
+            }
+        }
+
+        // Helper: check if canvas has any drawing
+        function hasCanvasContent() {
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            for (let i = 3; i < imageData.data.length; i += 4) {
+                if (imageData.data[i] > 10) return true;
+            }
+            return false;
+        }
+
+        // Get export dimensions preserving aspect ratio (max 1536px)
+        function getExportSize() {
+            const w = editorImg.naturalWidth;
+            const h = editorImg.naturalHeight;
+            const maxDim = 1536;
+            if (w <= maxDim && h <= maxDim) return { width: w, height: h };
+            const scale = maxDim / Math.max(w, h);
+            return { width: Math.round(w * scale), height: Math.round(h * scale) };
+        }
+
+        // Helper: generate PNG of the source image (preserving aspect ratio)
+        async function generateImageBlob() {
+            const { width, height } = getExportSize();
+            const c = document.createElement('canvas');
+            c.width = width;
+            c.height = height;
+            const c2 = c.getContext('2d');
+            c2.drawImage(editorImg, 0, 0, width, height);
+            return new Promise(r => c.toBlob(r, 'image/png'));
+        }
+
+        // Helper: generate mask PNG (transparent = edit area, opaque = keep)
+        async function generateMaskBlob() {
+            const { width, height } = getExportSize();
+            const c = document.createElement('canvas');
+            c.width = width;
+            c.height = height;
+            const maskCtx = c.getContext('2d');
+            // Scale user drawing to export size
+            maskCtx.drawImage(canvas, 0, 0, width, height);
+            const imageData = maskCtx.getImageData(0, 0, width, height);
+            const data = imageData.data;
+            for (let i = 0; i < data.length; i += 4) {
+                if (data[i + 3] > 10) {
+                    // User drew here - make transparent (AI paints here)
+                    data[i] = 0; data[i+1] = 0; data[i+2] = 0; data[i+3] = 0;
+                } else {
+                    // Empty - opaque white (preserve original)
+                    data[i] = 255; data[i+1] = 255; data[i+2] = 255; data[i+3] = 255;
+                }
+            }
+            maskCtx.putImageData(imageData, 0, 0);
+            return new Promise(r => c.toBlob(r, 'image/png'));
+        }
+
+        // Quick edit actions
+        document.querySelectorAll('.edit-action').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.getElementById('editPrompt').value = btn.dataset.action;
+            });
+        });
+
+        // Apply edit using OpenAI DALL-E inpainting
+        document.getElementById('applyEditBtn').addEventListener('click', async () => {
+            const editPrompt = document.getElementById('editPrompt').value.trim();
+            if (!editPrompt) { showToast('Enter what you want to add/change', 'error'); return; }
+
+            const btn = document.getElementById('applyEditBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<div class="spinner"></div> Painting...';
+
+            // Show progress overlay
+            document.getElementById('editProgressOverlay').classList.remove('hidden');
+            document.getElementById('editProgressText').textContent = 'Preparing images...';
+
+            try {
+                // Generate image and mask blobs
+                const [imageBlob, maskBlob] = await Promise.all([
+                    generateImageBlob(),
+                    generateMaskBlob()
+                ]);
+
+                document.getElementById('editProgressText').textContent = 'AI is painting your edit... (10-30 seconds)';
+
+                const formData = new FormData();
+                formData.append('image', imageBlob, 'image.png');
+                formData.append('mask', maskBlob, 'mask.png');
+                formData.append('prompt', editPrompt);
+
+                const response = await fetch('/api/inpaint', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                document.getElementById('editProgressOverlay').classList.add('hidden');
+                btn.disabled = false;
+                btn.innerHTML = '\ud83e\ude84 Apply Edit';
+
+                if (result.success) {
+                    // Add to results gallery
+                    displayResult(result.imageUrl);
+
+                    // Update editor image (stay in editor for more edits)
+                    // Proxy OpenAI URL so canvas crossOrigin works
+                    const editedUrl = getDisplayUrl(result.imageUrl);
+                    editingImageUrl = editedUrl;
+                    editorImg.crossOrigin = 'anonymous';
+                    editorImg.src = editedUrl;
+                    editorImg.onload = () => {
+                        canvas.width = editorImg.offsetWidth;
+                        canvas.height = editorImg.offsetHeight;
+                        clearCanvas();
+                    };
+                    showToast('Edit applied! Draw another area or close.', 'success');
+                } else {
+                    showToast(result.error || 'Edit failed', 'error');
+                }
+            } catch (err) {
+                document.getElementById('editProgressOverlay').classList.add('hidden');
+                btn.disabled = false;
+                btn.innerHTML = '\ud83e\ude84 Apply Edit';
+                showToast('Error: ' + err.message, 'error');
+            }
+        });
+
+        // Toast
+        function showToast(msg, type) {
+            const toast = document.getElementById('toast');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = type === 'loading' ? `<div class="spinner"></div>${msg}` : msg;
+            toast.classList.remove('hidden');
+            if (type !== 'loading') setTimeout(() => toast.classList.add('hidden'), 3000);
+        }
+    </script>
+</body>
+</html>
